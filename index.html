@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>投球肩障害疑い 診察フローアプリ</title>
+<style>
+body{margin:0;background:#f7f8fb;color:#172033;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;padding:28px 20px}
+header .wrap,main{max-width:980px;margin:0 auto}
+h1{margin:0 0 8px;font-size:28px;line-height:1.3}
+header p{margin:0;opacity:.92}
+main{padding:22px 16px 64px}
+.notice,.section,.result{background:white;border-radius:14px;padding:16px;margin:16px 0;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.notice{border-left:5px solid #2563eb}
+.section{border:1px solid #d8dee9}
+.section h2{margin:0 0 12px;font-size:20px;border-left:5px solid #2563eb;padding-left:10px}
+.question{padding:12px 0;border-top:1px dashed #e5e7eb}
+.question:first-of-type{border-top:0}
+.q-title{font-weight:700;margin-bottom:8px}
+label{display:block;padding:7px 8px;margin:4px 0;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;background:#fff}
+label:hover{background:#f9fafb}
+input[type=checkbox],input[type=radio]{margin-right:8px;transform:translateY(1px)}
+select{width:100%;box-sizing:border-box;border:1px solid #d8dee9;border-radius:8px;padding:9px;font-size:15px;background:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;position:sticky;bottom:0;background:rgba(247,248,251,.92);backdrop-filter:blur(4px);padding:12px 0}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:15px}
+.primary{background:#2563eb;color:white}.secondary{background:#e5e7eb;color:#111827}
+.result{border:2px solid #2563eb}
+.result h2{margin-top:0}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:4px 9px;margin:3px 4px 3px 0}
+.danger{background:#fff0ee;color:#b42318}.warn{background:#fff7e6;color:#b54708}.ok{background:#ecfdf3;color:#027a48}.blue{background:#e8f0ff;color:#2563eb}
+.panel{border:1px solid #d8dee9;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}
+.panel h3{margin:0 0 6px;font-size:17px}
+.scorebar{height:8px;background:#eef2f7;border-radius:999px;overflow:hidden;margin:6px 0 10px}
+.scorebar div{height:100%;background:#2563eb;width:0%}
+ul{margin-top:6px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:23px}}
+@media print{header,.buttons{display:none}body{background:white}.notice,.section,.result{box-shadow:none}}
+
+.test-card{
+  border:2px solid #d8dee9;
+  border-radius:14px;
+  padding:14px;
+  margin:14px 0;
+  background:#fbfdff;
+}
+.test-card h3{
+  margin:0 0 8px;
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.test-no{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  border-radius:999px;
+  background:#2563eb;
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  flex:0 0 auto;
+}
+.finding-note{
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+  border-left:5px solid #94a3b8;
+  border-radius:10px;
+  padding:10px 12px;
+  margin:8px 0 12px;
+  font-size:14px;
+}
+.finding-note strong{
+  color:#1e3a8a;
+}
+
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>投球肩障害疑い 診察フローアプリ</h1>
+<p>問診・身体所見から、安静度、画像検査、リハビリ方向性を整理するための臨床メモ用</p>
+</div></header>
+<main>
+<div class="notice"><strong>注意：</strong>これは診断確定アプリではありません。投球肩疑いの診察を流れで整理し、鑑別・安静度・リハ方針を検討するための補助ツールです。最終判断は診察者が行ってください。</div>
+
+<form id="flowForm">
+<div class="section"><h2>0. 基本情報</h2><div class="grid">
+<div><div class="q-title">年齢区分（投球制限の目安に反映）</div><select name="ageGroup"><option value="">選択してください</option><option value="elementary">小学生</option><option value="junior">中学生</option><option value="high">高校生</option><option value="adult">大学生・成人</option></select></div>
+<div><div class="q-title">ポジション</div><select name="position"><option value="">選択してください</option><option value="pitcher">投手</option><option value="catcher">捕手</option><option value="fielder">野手</option><option value="unknown">不明・未入力</option></select></div>
+</div></div>
+
+<div class="section"><h2>1. まず止めるべきサイン</h2><div class="question"><div class="q-title">該当するものを選択</div>
+<label><input type="checkbox" name="red_restPain">安静時痛がある</label>
+<label><input type="checkbox" name="red_nightPain">夜間痛がある</label>
+<label><input type="checkbox" name="red_severeTenderness">強い圧痛がある</label>
+<label><input type="checkbox" name="red_neuro">しびれ・脱力など神経症状がある</label>
+<label><input type="checkbox" name="red_lls">小中学生で上腕骨近位骨端線障害／リトルリーガーズショルダーを疑う</label>
+</div></div>
+
+<div class="section"><h2>2. 痛みの出る投球相</h2><div class="question"><div class="q-title">もっとも近いものを選択</div>
+<label><input type="radio" name="phase" value="early">early cocking：手が後ろにある時期で痛い</label>
+<label><input type="radio" name="phase" value="late_release">late cocking〜リリース前後で痛い</label>
+<label><input type="radio" name="phase" value="release_deep">リリース前後で深部痛・ひっかかり感がある</label>
+<label><input type="radio" name="phase" value="after">投げ終わったあとにだるい・痛い</label>
+<label><input type="radio" name="phase" value="rest">安静時にも痛い</label>
+<label><input type="radio" name="phase" value="unclear">はっきりしない</label>
+</div>
+<div class="question"><div class="q-title">機械的症状</div>
+<label><input type="checkbox" name="clicking">クリック感・ひっかかり感がある</label>
+<label><input type="checkbox" name="apprehension">抜ける感じ・不安感がある</label>
+</div></div>
+
+<div class="section"><h2>3. 可動域評価</h2>
+<div class="test-card">
+<h3><span class="test-no">1</span>2nd IR / GIRD</h3>
+<div class="finding-note">
+<strong>所見の取り方：</strong>仰臥位、肩外転90度で内旋を確認する。肩甲骨が動かないように固定し、左右差とtotal arcも確認する。
+</div>
+<label><input type="checkbox" name="gird">患側の2nd IR低下がある</label>
+<label><input type="checkbox" name="totalArcLoss">Total arcも低下している</label>
+<label><input type="checkbox" name="posteriorPainIR">2nd IRで後方の詰まり感・痛みがある</label>
+</div>
+
+<div class="test-card">
+<h3><span class="test-no">2</span>Horizontal Flexion Test / Combined adduction</h3>
+<div class="finding-note">
+<strong>所見の取り方：</strong>仰臥位で肩甲骨を固定し、上肢を反対側の肩方向へ水平内転させる。<br>
+<strong>見る所見：</strong>左右差、水平内転制限、後方痛、肩深部の詰まり感。<br>
+<strong>解釈：</strong>制限や後方痛があれば後方タイトネスを疑う。2nd IR低下と組み合わせると疑いが強くなる。
+</div>
+<label><input type="checkbox" name="hftLimit">水平内転制限がある</label>
+<label><input type="checkbox" name="hftPain">HFT / combined adductionで後方痛・深部痛がある</label>
+</div>
+
+<div class="test-card">
+<h3><span class="test-no">3</span>2nd ER</h3>
+<div class="finding-note">
+<strong>所見の取り方：</strong>仰臥位、肩外転90度で外旋を確認する。左右差、過外旋、不安感をみる。<br>
+<strong>解釈：</strong>患側の外旋増加や前方不安感があれば、前方ルーズネス・前方不安定性を疑う。
+</div>
+<label><input type="checkbox" name="erIncrease">患側の2nd ER増加がある</label>
+<label><input type="checkbox" name="erApprehension">2nd ERで前方不安感がある</label>
+</div>
+</div>
+
+<div class="section"><h2>4. 誘発テスト</h2>
+
+<div class="test-card">
+<h3><span class="test-no">1</span>CAT：Combined Abduction Test</h3>
+<div class="finding-note">
+<strong>所見の取り方：</strong>仰臥位で肩外転90度から、さらに外転・外旋方向へ持っていき、コッキングに近い肢位を作る。<br>
+<strong>見る所見：</strong>前方痛・不安感、後方深部痛、投球時痛と似た痛みの再現。<br>
+<strong>解釈：</strong>前方痛や不安感が強ければ前方不安定性・前方関節包ストレス・SLAPを疑う。後方深部痛が強ければ、インターナルインピンジメント、後上方関節唇、腱板関節面損傷を疑う。
+</div>
+<label><input type="checkbox" name="catAnterior">CATで肩前方痛・不安感が出る</label>
+<label><input type="checkbox" name="catPosterior">CATで肩後方深部痛が出る</label>
+<label><input type="checkbox" name="catThrowPain">CATで投球時痛に近い痛みが再現される</label>
+</div>
+
+<div class="test-card">
+<h3><span class="test-no">2</span>リリース肢位抵抗テスト</h3>
+<div class="finding-note">
+<strong>所見の取り方：</strong>投球のリリース前後に近い肢位を作り、上から抵抗をかける。<br>
+<strong>見る所見：</strong>肩深部痛、クリック、肩外側痛、筋力低下、肩鎖関節上の痛み。<br>
+<strong>解釈：</strong>深部痛・クリックならSLAP / 上方関節唇寄り。外側痛・筋力低下なら腱板寄り。肩鎖関節上痛ならAC関節寄りに考える。
+</div>
+<select name="releaseResistance">
+<option value="">選択してください</option>
+<option value="none">痛みなし</option>
+<option value="deep">肩深部痛・クリック：SLAP / 上方関節唇寄り</option>
+<option value="lateral">肩外側痛・筋力低下：腱板 / 棘上筋寄り</option>
+<option value="ac">肩鎖関節上の痛み：AC関節寄り</option>
+<option value="unclear">痛みの場所がはっきりしない</option>
+</select>
+</div>
+</div>
+
+<div class="section"><h2>5. 肩甲骨・胸椎・股関節</h2>
+<div class="question"><div class="q-title">肩甲骨</div>
+<label><input type="checkbox" name="scapDyskinesis">挙上時の肩甲骨運動不良がある</label>
+<label><input type="checkbox" name="scapShrug">肩甲骨が早くすくむ</label>
+<label><input type="checkbox" name="scapPostTiltLoss">肩甲骨の後傾・上方回旋が悪い</label>
+<label><input type="checkbox" name="winging">翼状肩甲がある</label>
+<label><input type="checkbox" name="elbowPushPositive">肘押しテスト陽性</label>
+</div>
+<div class="question"><div class="q-title">胸椎・股関節・体幹</div>
+<label><input type="checkbox" name="thoracicLoss">胸椎回旋低下がある</label>
+<label><input type="checkbox" name="ffdLoss">FFD低下がある</label>
+<label><input type="checkbox" name="hipRomLoss">股関節屈曲・内旋・外旋制限がある</label>
+<label><input type="checkbox" name="kineticPoor">下半身が使えず、肩だけで投げている</label>
+</div></div>
+
+<div class="section"><h2>6. 経過・重症度</h2>
+<div class="question"><div class="q-title">投球再開・継続時の痛み</div>
+<label><input type="radio" name="throwPainStatus" value="pain">投球時痛がある／痛みが残っている</label>
+<label><input type="radio" name="throwPainStatus" value="no_pain">投球時痛はない、またはほぼ消失している</label>
+<label><input type="radio" name="throwPainStatus" value="unknown">未確認</label>
+</div>
+<div class="question"><div class="q-title">該当するもの</div>
+<label><input type="checkbox" name="persistentPain">痛みが長引いている</label>
+<label><input type="checkbox" name="failedRehab">保存療法・リハで改善しない</label>
+<label><input type="checkbox" name="highLevel">競技レベルが高く、早期に病態を明確にしたい</label>
+<label><input type="checkbox" name="strongRomLoss">可動域制限が強い</label>
+</div></div>
+
+<div class="buttons">
+<button type="button" class="primary" onclick="evaluateFlow()">結果を表示</button>
+<button type="button" class="secondary" onclick="clearForm()">リセット</button>
+<button type="button" class="secondary" onclick="window.print()">印刷 / PDF保存</button>
+</div>
+</form>
+<div id="result" class="result" style="display:none"></div>
+</main>
+
+<script>
+function checked(name){var el=document.querySelector('[name="'+name+'"]');return el?el.checked:false;}
+function radio(name){var el=document.querySelector('[name="'+name+'"]:checked');return el?el.value:"";}
+function selectv(name){var el=document.querySelector('[name="'+name+'"]');return el?el.value:"";}
+function add(score,key,points){score[key]=(score[key]||0)+points;}
+function panel(title,score,max,items,badgeClass){
+  return '<div class="panel"><h3>'+title+'</h3><ul>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+}
+function evaluateFlow(){
+  var s={posterior:0,anterior:0,slap:0,scapula:0,kinetic:0,cuff:0,ac:0,xray:0,mri:0,rest:0};
+  var flags=[];
+  var age=selectv("ageGroup"), phase=radio("phase"), rr=selectv("releaseResistance");
+  ["red_restPain","red_nightPain","red_neuro","red_lls"].forEach(function(n){if(checked(n))add(s,"rest",3);});
+  if(checked("red_severeTenderness")){add(s,"rest",1);add(s,"xray",1);}
+  if(checked("red_lls")){add(s,"xray",4);flags.push("小中学生でLLS疑いがあるため、投球中止とX線評価を優先。");}
+  if(checked("red_restPain")||phase==="rest"){add(s,"rest",4);add(s,"xray",2);add(s,"mri",1);flags.push("安静時痛があるため、投球継続前提ではなく画像評価を優先。");}
+  if(checked("red_neuro"))flags.push("神経症状があるため、肩関節内病変だけでなく神経・TOSなども鑑別。");
+  if(phase==="early"){add(s,"anterior",3);add(s,"slap",1);}
+  if(phase==="late_release"){add(s,"posterior",3);add(s,"slap",1);add(s,"cuff",1);}
+  if(phase==="release_deep"){add(s,"slap",4);add(s,"mri",1);}
+  if(phase==="after"){add(s,"scapula",2);add(s,"posterior",1);add(s,"cuff",1);}
+  if(checked("clicking")){add(s,"slap",2);add(s,"mri",2);}
+  if(checked("apprehension")){add(s,"anterior",2);add(s,"slap",1);}
+  if(checked("gird"))add(s,"posterior",2);
+  if(checked("totalArcLoss"))add(s,"posterior",2);
+  if(checked("posteriorPainIR")){add(s,"posterior",2);add(s,"mri",1);}
+  if(checked("hftLimit"))add(s,"posterior",3);
+  if(checked("hftPain")){add(s,"posterior",2);add(s,"slap",1);}
+  if(checked("erIncrease"))add(s,"anterior",2);
+  if(checked("erApprehension")){add(s,"anterior",3);add(s,"slap",1);}
+  if(checked("catAnterior")){add(s,"anterior",3);add(s,"slap",1);}
+  if(checked("catPosterior")){add(s,"posterior",3);add(s,"slap",1);add(s,"cuff",1);}
+  if(checked("catThrowPain")){add(s,"slap",1);add(s,"posterior",1);}
+  if(rr==="deep"){add(s,"slap",3);add(s,"mri",2);}
+  if(rr==="lateral"){add(s,"cuff",4);add(s,"mri",1);}
+  if(rr==="ac"){add(s,"ac",4);add(s,"xray",1);}
+  if(rr==="unclear"){add(s,"slap",1);add(s,"cuff",1);}
+  ["scapDyskinesis","scapShrug","scapPostTiltLoss","winging","elbowPushPositive"].forEach(function(n){if(checked(n))add(s,"scapula",1.5);});
+  if(checked("elbowPushPositive"))add(s,"scapula",1);
+  ["thoracicLoss","ffdLoss","hipRomLoss","kineticPoor"].forEach(function(n){if(checked(n))add(s,"kinetic",1.5);});
+  if(checked("kineticPoor"))add(s,"kinetic",1);
+  if(checked("persistentPain")){add(s,"xray",1);add(s,"mri",1);}
+  if(checked("failedRehab"))add(s,"mri",3);
+  if(checked("highLevel"))add(s,"mri",1);
+  if(checked("strongRomLoss")){add(s,"rest",1);add(s,"xray",1);}
+  var restLevel="", restBadge="ok";
+  if(s.rest>=5){restLevel="投球中止＋画像評価を優先";restBadge="danger";}
+  else if(s.mri>=4||s.xray>=4||checked("strongRomLoss")){restLevel="投球一時中止または強めの投球制限＋画像検査検討";restBadge="warn";}
+  else if(s.posterior+s.anterior+s.slap+s.scapula+s.kinetic>=8){restLevel="投球量を減らし、痛みの出る強度を避けながらリハ開始";restBadge="warn";}
+  else{restLevel="痛みが軽ければ投球量を調整しながらリハ・セルフケア";restBadge="ok";}
+  var dominant=[
+    ["後方タイトネス / インターナルインピンジメント型",s.posterior],
+    ["前方ルーズネス / 前方不安定性型",s.anterior],
+    ["SLAP / 上方関節唇疑い型",s.slap],
+    ["肩甲骨機能不全型",s.scapula],
+    ["胸椎・股関節 / kinetic chain型",s.kinetic],
+    ["腱板・棘上筋型",s.cuff],
+    ["肩鎖関節型",s.ac]
+  ].sort(function(a,b){return b[1]-a[1];}).filter(function(x){return x[1]>0;});
+  var primary=dominant.slice(0,3).map(function(x){return '<span class="badge blue">'+x[0]+'</span>';}).join(" ");
+  var rehab=[];
+  if(s.posterior>=3)rehab.push("後方タイトネス：2nd IR・HFTを再確認し、cross body stretch、必要に応じてsleeper stretch、肩甲骨可動性、胸椎回旋を優先。");
+  if(s.anterior>=3)rehab.push("前方ルーズネス：過度な外旋ストレッチは避け、腱板・肩甲骨安定化、体幹主導の投球フォーム修正を優先。");
+  if(s.slap>=3)rehab.push("SLAP疑い：リリース前後の深部痛・クリック・CAT所見との一致を確認。まず保存療法だが、機械的症状や長引く痛みではMRIを検討。");
+  if(s.scapula>=3)rehab.push("肩甲骨機能不全：前鋸筋、僧帽筋下部、肩甲骨後傾・上方回旋、胸椎伸展・回旋をリハの中心にする。");
+  if(s.kinetic>=3)rehab.push("Kinetic chain：胸椎回旋、股関節可動域、体幹回旋、下半身主導の投球動作再学習を入れる。");
+  if(s.cuff>=3)rehab.push("腱板・棘上筋：肩外側痛・筋力低下が主体なら腱板評価を追加し、外旋筋・棘上筋の負荷調整と段階的強化を行う。");
+  if(s.ac>=3)rehab.push("肩鎖関節：肩鎖関節部の圧痛・水平内転痛を確認し、必要に応じてX線や局所対応を検討。");
+  if(rehab.length===0)rehab.push("明確な主病態が弱い場合は、投球相の再問診、肩甲骨観察、2nd IR/HFT/2nd ERを再確認。");
+  var imaging=[];
+  if(checked("red_lls")){
+    imaging.push("LLS疑い：まず単純X線で上腕骨近位骨端線の開大・不整・左右差を見る。必要に応じて健側比較を行う。");
+  }
+  if(s.posterior>=3 || checked("catPosterior") || checked("hftPain")){
+    imaging.push("後方タイトネス / インターナルインピンジメント疑い：単純X線でBennett骨棘など骨性変化を確認。深部痛や症状遷延があればMRIで後上方関節唇、腱板関節面、骨頭後上方の骨軟骨変化を確認する。");
+  }
+  if(s.slap>=3 || checked("clicking") || rr==="deep"){
+    imaging.push("SLAP / 上方関節唇疑い：MRI、可能なら関節唇評価に適した撮像で上方関節唇、上腕二頭筋長頭腱付着部、関節内液貯留や周囲炎症を確認する。クリック・ひっかかり・リリース前後痛との一致を重視する。");
+  }
+  if(s.cuff>=3 || rr==="lateral"){
+    imaging.push("腱板・棘上筋疑い：エコーまたはMRIで棘上筋を中心とした腱板の肥厚、断裂、滑液包側/関節面側損傷、炎症所見を確認する。投球肩では関節面側損傷も意識する。");
+  }
+  if(s.anterior>=3 || checked("catAnterior") || checked("erApprehension")){
+    imaging.push("前方不安定性疑い：単純X線で明らかな骨性病変を確認し、必要に応じてMRIで前方関節唇、関節包、上腕二頭筋長頭腱付着部、SLAP合併を確認する。");
+  }
+  if(s.ac>=3 || rr==="ac"){
+    imaging.push("肩鎖関節障害疑い：単純X線で肩鎖関節の狭小化、骨棘、変形性変化を確認。疼痛部位が肩鎖関節上に一致するかも重視する。");
+  }
+  if(checked("red_neuro")){
+    imaging.push("神経症状あり：肩関節内病変だけでなく、頚椎・胸郭出口・末梢神経障害の評価も検討する。画像は症状分布と診察所見に応じて選択する。");
+  }
+  if(imaging.length===0){
+    imaging.push("現時点で画像検査を急ぐ所見は強くない。投球量調整とリハで経過を見て、痛みの遷延、悪化、投球不能、深部痛・クリックが出る場合にX線またはMRIを再検討する。");
+  }
+
+  var throwProgram=[];
+  var maxDaily=null, maxWeekly=null, ageLabel="";
+  if(age==="elementary"){maxDaily=50;maxWeekly=200;ageLabel="小学生";}
+  if(age==="junior"){maxDaily=70;maxWeekly=350;ageLabel="中学生";}
+  if(age==="high"){maxDaily=100;maxWeekly=500;ageLabel="高校生";}
+  if(age==="adult"){ageLabel="大学生・成人";}
+
+  var painStatus=radio("throwPainStatus");
+  if(maxDaily){
+    var oneThird=Math.ceil(maxDaily/3);
+    throwProgram.push(ageLabel+"の投球制限目安：1日"+maxDaily+"球以内、週"+maxWeekly+"球以内。");
+    if(restBadge==="danger"){
+      throwProgram.push("現時点では危険サインがあるため、投球復帰プログラムよりも投球中止・画像評価・疼痛原因の確認を優先する。");
+    } else if(painStatus==="pain" || checked("persistentPain")){
+      throwProgram.push("疼痛が残る復帰初期は、20球または最大投球数の1/3（約"+oneThird+"球）を目安に、少ない方から開始する。");
+      throwProgram.push("球速は落とし、全力投球・連投・変化球は避ける。");
+      throwProgram.push("痛みがなければ2週ごとに最大投球数の1/3ずつ増やす。痛みが出たら前段階へ戻す。");
+    } else if(painStatus==="no_pain"){
+      throwProgram.push("疼痛がほぼ消失している場合も、まず最大投球数の1/3（約"+oneThird+"球）から再開し、球速を落として確認する。");
+      throwProgram.push("痛みがなければ2週ごとに1/3ずつ増やし、最終的に1日"+maxDaily+"球以内・週"+maxWeekly+"球以内を上限にする。");
+    } else {
+      throwProgram.push("疼痛の有無が未確認のため、復帰初期は20球または最大投球数の1/3（約"+oneThird+"球）を目安に慎重に開始する。");
+      throwProgram.push("痛みが出たら前段階へ戻し、痛みがなければ2週ごとに1/3ずつ増やす。");
+    }
+  } else if(age==="adult"){
+    throwProgram.push("大学生・成人では一律の球数上限は設定しにくい。疼痛が残る場合は20球程度、または通常投球量の1/3から再開し、2週ごとに段階的に増やす。");
+    throwProgram.push("痛みが出たら前段階へ戻し、球速・距離・強度を落とす。");
+  } else {
+    throwProgram.push("年齢区分を選択すると、小学生・中学生・高校生の投球制限目安と復帰球数が自動表示される。");
+    throwProgram.push("年齢未入力の場合は、疼痛が残る復帰初期は20球程度、または通常投球量の1/3から慎重に再開する。");
+  }
+
+  var html='<h2>評価結果</h2><p><span class="badge '+restBadge+'">安静度：'+restLevel+'</span></p><p>'+(primary||'<span class="badge ok">強い偏りなし</span>')+'</p>';
+  if(flags.length)html+=panel("重要コメント",1,1,flags,"danger");
+  html+=panel("リハビリの方向性",Math.min(6,rehab.length),6,rehab,"blue");
+  html+=panel("投球量・復帰プログラム",1,1,throwProgram,(restBadge==="danger"?"danger":"blue"));
+  html+=panel("画像検査：疑い所見から何を見るか",Math.min(6,imaging.length),6,imaging,(s.xray+s.mri>=4?"warn":"ok"));
+  var result=document.getElementById("result");
+  result.innerHTML=html;result.style.display="block";result.scrollIntoView({behavior:"smooth"});
+}
+function clearForm(){document.getElementById("flowForm").reset();document.getElementById("result").style.display="none";}
+</script>
+</body>
+</html>
